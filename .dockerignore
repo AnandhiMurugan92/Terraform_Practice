@@ -1,0 +1,17 @@
+.git/
+.github/
+
+infra/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+
+venv/
+.venv/
+
+*.pem
+*.key
+
+.vscode/
+.idea/
