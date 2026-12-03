@@ -1,13 +1,10 @@
-name: Python Application CI/CD
+name: Python Docker CI
 
 on:
   push:
     branches:
       - feature
-
-  pull_request:
-    branches:
-      - feature
+      - main
 
   workflow_dispatch:
 
@@ -19,80 +16,63 @@ env:
 
 jobs:
 
-  # =========================================
-  # JOB 1 - TEST
-  # =========================================
+  # ==========================================
+  # JOB 1: TEST PYTHON APPLICATION
+  # ==========================================
 
   test:
-    name: Test Python Application
+    name: Python Unit Test
+
     runs-on: ubuntu-latest
 
     steps:
 
-      - name: Checkout Repository
+      - name: Checkout Code
         uses: actions/checkout@v4
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: app/requirements.txt
 
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r app/requirements.txt
 
-      - name: Run Unit Tests
+      - name: Run Python Tests
         working-directory: app
         run: |
           pytest -v
 
 
-  # =========================================
-  # JOB 2 - DOCKER BUILD + PUSH
-  # =========================================
+  # ==========================================
+  # JOB 2: DOCKERIZE APPLICATION
+  # ==========================================
 
-  docker:
-    name: Build and Push Docker Image
+  docker-build:
+    name: Docker Build
 
     runs-on: ubuntu-latest
 
     needs:
       - test
 
-    # PR will test application but won't push image
-    if: github.event_name != 'pull_request'
-
     steps:
 
-      - name: Checkout Repository
+      - name: Checkout Code
         uses: actions/checkout@v4
-
 
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-
-      - name: Login to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-
-      - name: Build and Push Docker Image
+      - name: Build Docker Image
         uses: docker/build-push-action@v6
         with:
           context: .
           file: ./Dockerfile
 
-          push: true
+          push: false
 
           tags: |
-            ${{ vars.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:latest
-            ${{ vars.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
-
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+            ${{ env.IMAGE_NAME }}:${{ github.sha }}
