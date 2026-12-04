@@ -74,3 +74,13 @@ variable "dynamodb_table_name" {
   description = "DynamoDB table name"
   type        = string
 }
+
+variable "github_owner" {
+  description = "GitHub username or organization"
+  type        = string
+}
+
+variable "github_repository" {
+  description = "GitHub repository name"
+  type        = string
+}

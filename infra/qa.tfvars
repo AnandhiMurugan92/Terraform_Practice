@@ -4,8 +4,8 @@ project_name = "terraform-demo"
 environment  = "dev"
 
 # Existing AWS resources provided by your sandbox/account
-vpc_id    = "vpc-0cc3d24781fa13d8d"
-subnet_id = "subnet-0894bb6acfd56f06a"
+vpc_id    = "vpc-05a8d76cfeecbdf3b"
+subnet_id = "subnet-0035e36d0026b9b7f"
 
 # Allowed AMI in your environment
  ami_id = "ami-02fffd5f990bcc920"
@@ -28,3 +28,8 @@ s3_force_destroy = false
 
 # DynamoDB
 dynamodb_table_name = "application-data"
+
+# Github authentication
+
+github_owner      = "anandhimurugan"
+github_repository = "python-flask-app"

@@ -77,3 +77,13 @@ output "dynamodb_table_arn" {
   description = "ARN of the DynamoDB table"
   value       = aws_dynamodb_table.application.arn
 }
+
+output "ecr_repository_url" {
+  description = "ECR repository URL"
+  value = aws_ecr_repository.python_app.repository_url
+}
+
+output "github_actions_role_arn" {
+  description = "IAM role ARN used by GitHub Actions"
+  value = aws_iam_role.github_actions.arn
+}
