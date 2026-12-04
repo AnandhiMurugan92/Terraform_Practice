@@ -28,16 +28,32 @@ variable "subnet_id" {
   type        = string
 }
 
-variable "instance_count" {
-  description = "Number of EC2 instances"
-  type        = number
-  default     = 2
-}
+# variable "instance_count" {
+#   description = "Number of EC2 instances"
+#   type        = number
+#   default     = 2
+# }
 
-variable "instance_type" {
-  description = "EC2 instance type"
-  type        = string
-  default     = "t3.micro"
+variable "instances" {
+
+  description = "Configuration for EC2 instances"
+
+  type = map(object({
+    instance_type    = string
+    root_volume_size = number
+  }))
+
+  default = {
+    application = {
+      instance_type    = "t3.micro"
+      root_volume_size = 20
+    }
+
+    sonarqube = {
+      instance_type    = "t3.medium"
+      root_volume_size = 30
+    }
+  }
 }
 
 variable "key_name" {
@@ -51,12 +67,6 @@ variable "ssh_allowed_cidr" {
   description = "CIDR allowed for SSH"
   type        = string
   default     = "0.0.0.0/0"
-}
-
-variable "root_volume_size" {
-  description = "EC2 root volume size in GB"
-  type        = number
-  default     = 10
 }
 
 variable "s3_bucket_name" {
