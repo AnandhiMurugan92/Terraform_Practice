@@ -8,7 +8,7 @@ vpc_id    = "vpc-05b9a72b3e1f95f4a"
 subnet_id = "subnet-0ae6b14dc14ec7f2d"
 
 # Allowed AMI in your environment
- ami_id = "ami-02fffd5f990bcc920"
+ami_id = "ami-02fffd5f990bcc920"
 
 # EC2
 # instance_count = 2

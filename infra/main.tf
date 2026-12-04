@@ -28,7 +28,7 @@ resource "aws_security_group" "ec2" {
     to_port     = 9000
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
- }
+  }
 
   egress {
     description = "Allow all outbound connections"
