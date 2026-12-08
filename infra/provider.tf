@@ -16,3 +16,15 @@ provider "aws" {
     tags = local.common_tags
   }
 }
+
+# S3 native locking
+
+# terraform {
+#   backend "s3" {
+#     bucket       = "anandhi-terraform-demo-123456"
+#     key          = "dev/terraform.tfstate"
+#     region       = "us-east-1"
+#     encrypt      = true
+#     use_lockfile = true
+#   }
+# }

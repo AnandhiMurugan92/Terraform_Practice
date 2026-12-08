@@ -128,3 +128,42 @@ output "github_actions_role_arn" {
   description = "IAM role ARN used by GitHub Actions"
   value       = aws_iam_role.github_actions.arn
 }
+
+############################################
+# EKS OUTPUTS
+############################################
+
+output "eks_cluster_name" {
+  description = "Name of the EKS cluster"
+  value       = aws_eks_cluster.main.name
+}
+
+output "eks_cluster_endpoint" {
+  description = "EKS Kubernetes API endpoint"
+  value       = aws_eks_cluster.main.endpoint
+}
+
+output "eks_cluster_arn" {
+  description = "ARN of the EKS cluster"
+  value       = aws_eks_cluster.main.arn
+}
+
+output "eks_cluster_status" {
+  description = "Status of the EKS cluster"
+  value       = aws_eks_cluster.main.status
+}
+
+output "eks_node_group_name" {
+  description = "Name of the EKS managed node group"
+  value       = aws_eks_node_group.application_nodes.node_group_name
+}
+
+output "eks_node_group_status" {
+  description = "Status of the EKS managed node group"
+  value       = aws_eks_node_group.application_nodes.status
+}
+
+output "update_kubeconfig_command" {
+  description = "Command used to configure kubectl"
+  value       = "aws eks update-kubeconfig --region ${var.aws_region} --name ${aws_eks_cluster.main.name}"
+}

@@ -30,6 +30,14 @@ resource "aws_security_group" "ec2" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
+  ingress {
+  description = "Allow application NodePort"
+  from_port   = 30080
+  to_port     = 30080
+  protocol    = "tcp"
+  cidr_blocks = ["0.0.0.0/0"]
+}
+
   egress {
     description = "Allow all outbound connections"
     from_port   = 0
@@ -170,48 +178,6 @@ resource "aws_s3_bucket_versioning" "terraform_state" {
   }
 }
 
-# S3 native locking
-
-# terraform {
-#   backend "s3" {
-#     bucket       = "anandhi-terraform-demo-123456"
-#     key          = "dev/terraform.tfstate"
-#     region       = "us-east-1"
-#     encrypt      = true
-#     use_lockfile = true
-#   }
-# }
-
-# dynamo db table #
-
-# resource "aws_dynamodb_table" "application" {
-#   name         = var.dynamodb_table_name
-#   billing_mode = "PAY_PER_REQUEST"
-#   hash_key     = "id"
-
-#   attribute {
-#     name = "id"
-#     type = "S"
-#   }
-
-#   tags = {
-#     Name        = var.dynamodb_table_name
-#     Environment = var.environment
-#   }
-# }
-
-# # DynamoDB locking
-
-# terraform {
-#   backend "s3" {
-#     bucket         = var.s3_bucket_name 
-#     key            = "dev/terraform.tfstate"
-#     region         = "ap-south-1"
-#     encrypt        = true
-#     dynamodb_table = var.dynamodb_table_name
-#   }
-# }
-
 # ECR Repository #
 
 resource "aws_ecr_repository" "python_app" {
@@ -227,4 +193,82 @@ resource "aws_ecr_repository" "python_app" {
     Name        = "python-flask-app"
     Environment = "dev"
   }
+}
+
+############################################
+# EKS CLUSTER
+############################################
+
+resource "aws_eks_cluster" "demo_cluster" {
+  name     = var.eks_cluster_name
+  role_arn = aws_iam_role.eks_cluster_role.arn
+
+  access_config {
+    authentication_mode                         = "API_AND_CONFIG_MAP"
+    bootstrap_cluster_creator_admin_permissions = true
+  }
+
+  vpc_config {
+    subnet_ids = data.aws_subnets.default.ids
+
+    endpoint_private_access = true
+    endpoint_public_access  = true
+
+    # Hands-on setup only.
+    # Restrict this CIDR later for production.
+    public_access_cidrs = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name        = var.eks_cluster_name
+    Environment = var.environment
+    ManagedBy   = "Terraform"
+  }
+
+  depends_on = [
+    aws_iam_role_policy_attachment.eks_cluster_policy
+  ]
+}
+
+############################################
+# EKS MANAGED NODE GROUP
+############################################
+
+resource "aws_eks_node_group" "application_nodes" {
+  cluster_name    = aws_eks_cluster.demo_cluster.name
+  node_group_name = var.eks_node_group_name
+  node_role_arn   = aws_iam_role.eks_node_role.arn
+
+  subnet_ids = data.aws_subnets.default.ids
+
+  instance_types = [var.eks_node_instance_type]
+  capacity_type  = var.eks_capacity_type
+  disk_size      = var.eks_node_disk_size
+
+  scaling_config {
+    desired_size = var.eks_desired_size
+    min_size     = var.eks_min_size
+    max_size     = var.eks_max_size
+  }
+
+  update_config {
+    max_unavailable = 1
+  }
+
+  labels = {
+    role        = "application"
+    environment = var.environment
+  }
+
+  tags = {
+    Name        = "${var.eks_cluster_name}-application-node"
+    Environment = var.environment
+    ManagedBy   = "Terraform"
+  }
+
+  depends_on = [
+    aws_iam_role_policy_attachment.eks_worker_node_policy,
+    aws_iam_role_policy_attachment.eks_ecr_pull_policy,
+    aws_iam_role_policy_attachment.eks_cni_policy
+  ]
 }

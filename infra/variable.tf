@@ -94,3 +94,64 @@ variable "github_repository" {
   description = "GitHub repository name"
   type        = string
 }
+
+############################################
+# EKS VARIABLES
+############################################
+
+variable "eks_cluster_name" {
+  description = "Name of the EKS cluster"
+  type        = string
+  default     = "dev-eks-cluster"
+}
+
+variable "eks_node_group_name" {
+  description = "Name of the EKS managed node group"
+  type        = string
+  default     = "dev-application-nodes"
+}
+
+variable "eks_node_instance_type" {
+  description = "EC2 instance type used by EKS worker nodes"
+  type        = string
+  default     = "t3.medium"
+}
+
+variable "eks_capacity_type" {
+  description = "Capacity type for EKS nodes: ON_DEMAND or SPOT"
+  type        = string
+  default     = "ON_DEMAND"
+
+  validation {
+    condition = contains(
+      ["ON_DEMAND", "SPOT"],
+      var.eks_capacity_type
+    )
+
+    error_message = "eks_capacity_type must be ON_DEMAND or SPOT."
+  }
+}
+
+variable "eks_node_disk_size" {
+  description = "Worker-node disk size in GiB"
+  type        = number
+  default     = 20
+}
+
+variable "eks_desired_size" {
+  description = "Desired number of EKS worker nodes"
+  type        = number
+  default     = 2
+}
+
+variable "eks_min_size" {
+  description = "Minimum number of EKS worker nodes"
+  type        = number
+  default     = 1
+}
+
+variable "eks_max_size" {
+  description = "Maximum number of EKS worker nodes"
+  type        = number
+  default     = 3
+}

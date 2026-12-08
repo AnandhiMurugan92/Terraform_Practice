@@ -4,8 +4,8 @@ project_name = "terraform-demo"
 environment  = "dev"
 
 # Existing AWS resources provided by your sandbox/account
-vpc_id    = "vpc-05b9a72b3e1f95f4a"
-subnet_id = "subnet-0ae6b14dc14ec7f2d"
+vpc_id    = "vpc-04d07514679f21c50"
+subnet_id = "subnet-08c5aae151aa99161"
 
 # Allowed AMI in your environment
 ami_id = "ami-02fffd5f990bcc920"
@@ -46,3 +46,15 @@ dynamodb_table_name = "application-data"
 
 github_owner      = "anandhimurugan"
 github_repository = "python-flask-app"
+
+# EKS Cluster
+
+eks_cluster_name       = "dev-eks-cluster"
+eks_node_group_name    = "dev-application-nodes"
+eks_node_instance_type = "t3.medium"
+eks_capacity_type      = "ON_DEMAND"
+eks_node_disk_size     = 20
+
+eks_desired_size = 2
+eks_min_size     = 1
+eks_max_size     = 3
