@@ -140,7 +140,7 @@ output "eks_cluster_name" {
 
 output "eks_cluster_endpoint" {
   description = "EKS Kubernetes API endpoint"
-  value       = aws_eks_cluster.main.endpoint
+  value       = aws_eks_cluster.demo_cluster.endpoint
 }
 
 output "eks_cluster_arn" {
