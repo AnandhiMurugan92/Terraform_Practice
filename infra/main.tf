@@ -31,12 +31,12 @@ resource "aws_security_group" "ec2" {
   }
 
   ingress {
-  description = "Allow application NodePort"
-  from_port   = 30080
-  to_port     = 30080
-  protocol    = "tcp"
-  cidr_blocks = ["0.0.0.0/0"]
-}
+    description = "Allow application NodePort"
+    from_port   = 30080
+    to_port     = 30080
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
 
   egress {
     description = "Allow all outbound connections"
