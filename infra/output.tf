@@ -135,7 +135,7 @@ output "github_actions_role_arn" {
 
 output "eks_cluster_name" {
   description = "Name of the EKS cluster"
-  value       = aws_eks_cluster.main.name
+  value       = aws_eks_cluster.demo_cluster.name
 }
 
 output "eks_cluster_endpoint" {
@@ -145,12 +145,12 @@ output "eks_cluster_endpoint" {
 
 output "eks_cluster_arn" {
   description = "ARN of the EKS cluster"
-  value       = aws_eks_cluster.main.arn
+  value       = aws_eks_cluster.demo_cluster.arn
 }
 
 output "eks_cluster_status" {
   description = "Status of the EKS cluster"
-  value       = aws_eks_cluster.main.status
+  value       = aws_eks_cluster.demo_cluster.status
 }
 
 output "eks_node_group_name" {
@@ -165,5 +165,5 @@ output "eks_node_group_status" {
 
 output "update_kubeconfig_command" {
   description = "Command used to configure kubectl"
-  value       = "aws eks update-kubeconfig --region ${var.aws_region} --name ${aws_eks_cluster.main.name}"
+  value       = "aws eks update-kubeconfig --region ${var.aws_region} --name ${aws_eks_cluster.demo_cluster.name}"
 }
