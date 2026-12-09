@@ -81,6 +81,11 @@ resource "aws_key_pair" "demo_key" {
   }
 }
 
+import {
+  to = aws_key_pair.demo_key
+  id = "demo-key"
+}
+
 # EC2 Instance
 
 # ==========================================================
@@ -137,47 +142,6 @@ resource "aws_instance" "web" {
   }
 }
 
-
-# resource "aws_instance" "web" {
-#   count = var.instance_count
-
-#   ami= var.ami_id  
-#   instance_type = var.instance_type
-#   # key_name      = var.key_name
-
-#   key_name = aws_key_pair.demo_key.key_name
-
-#   subnet_id = var.subnet_id
-
-#   vpc_security_group_ids = [
-#     aws_security_group.ec2.id
-#   ]
-
-#   associate_public_ip_address = true
-
-#   user_data = file("${path.module}/user-data.sh")
-
-#   user_data_replace_on_change = true
-
-#   metadata_options {
-#     http_endpoint = "enabled"
-#     http_tokens   = "required"
-#   }
-
-#   root_block_device {
-#     volume_type = "gp3"
-#     volume_size = var.root_volume_size
-
-#     encrypted = true
-
-#     delete_on_termination = true
-#   }
-
-#   tags = {
-#     Name = "${local.resource_prefix}-ec2-${count.index + 1}"
-#   }
-# }
-
 # S3 bucket....#
 
 resource "aws_s3_bucket" "application" {
@@ -189,6 +153,11 @@ resource "aws_s3_bucket" "application" {
     Environment = var.environment
     ManagedBy   = "Terraform"
   }
+}
+
+import {
+  to = aws_s3_bucket.application
+  id = "anandhi-terraform-demo-123456"
 }
 
 # S3 bucket versioning
@@ -217,6 +186,11 @@ resource "aws_ecr_repository" "python_app" {
     Environment = "dev"
     ManagedBy   = "Terraform"
   }
+}
+
+import {
+  to = aws_ecr_repository.python_app
+  id = "python-flask-app"
 }
 
 ############################################

@@ -64,6 +64,11 @@ resource "aws_iam_role" "github_actions" {
   }
 }
 
+import {
+  to = aws_iam_role.eks_cluster_role
+  id = "dev-eks-cluster-role"
+}
+
 # Give the role permission to push to ECR -- these layer-upload and image-push permissions 
 # for pushing to a private ECR repository
 
@@ -151,6 +156,13 @@ resource "aws_iam_role" "eks_cluster_role" {
     Environment = var.environment
     ManagedBy   = "Terraform"
   }
+}
+
+# Import existing resource to avoid newly created during apply #
+
+import {
+  to = aws_iam_role.eks_node_role
+  id = "dev-eks-node-role"
 }
 
 resource "aws_iam_role_policy_attachment" "eks_cluster_policy" {
