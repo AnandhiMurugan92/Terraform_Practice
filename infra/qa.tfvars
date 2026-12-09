@@ -58,3 +58,5 @@ eks_node_disk_size     = 20
 eks_desired_size = 2
 eks_min_size     = 1
 eks_max_size     = 3
+
+# eks_public_access_cidrs = ["YOUR_PUBLIC_IP/32"]

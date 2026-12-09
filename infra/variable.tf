@@ -155,3 +155,8 @@ variable "eks_max_size" {
   type        = number
   default     = 3
 }
+
+# variable "eks_public_access_cidrs" {
+#   description = "Allowed CIDR ranges for the EKS public API endpoint"
+#   type        = list(string)
+# }

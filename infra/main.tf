@@ -1,48 +1,60 @@
-# Security group #
+# EC2 SECURITY GROUP
 
 resource "aws_security_group" "ec2" {
+
   name_prefix = "${local.resource_prefix}-ec2-sg-"
+
   description = "Security group for Terraform EC2 instances"
-  # vpc_id      = data.aws_vpc.default.id
+
   vpc_id = var.vpc_id
 
+  # SSH access
   ingress {
     description = "Allow SSH access"
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
+
     cidr_blocks = [var.ssh_allowed_cidr]
   }
 
+  # HTTP access
   ingress {
     description = "Allow HTTP access"
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
+
     cidr_blocks = ["0.0.0.0/0"]
   }
 
+  # SonarQube access
   ingress {
     description = "SonarQube"
     from_port   = 9000
     to_port     = 9000
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+
+    cidr_blocks = [var.ssh_allowed_cidr]
   }
 
+  # Application NodePort
   ingress {
-    description = "Allow application NodePort"
+    description = "Application NodePort"
     from_port   = 30080
     to_port     = 30080
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+
+    cidr_blocks = [var.ssh_allowed_cidr]
   }
 
+  # Outbound access
   egress {
-    description = "Allow all outbound connections"
+    description = "Allow outbound connections"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
+
     cidr_blocks = ["0.0.0.0/0"]
   }
 
@@ -51,10 +63,11 @@ resource "aws_security_group" "ec2" {
   }
 
   tags = {
-    Name = "${local.resource_prefix}-ec2-sg"
+    Name        = "${local.resource_prefix}-ec2-sg"
+    Environment = var.environment
+    ManagedBy   = "Terraform"
   }
 }
-
 # aws key-pair #
 
 resource "aws_key_pair" "demo_key" {
@@ -64,10 +77,16 @@ resource "aws_key_pair" "demo_key" {
   tags = {
     Name        = var.key_name
     Environment = var.environment
+    ManagedBy = "Terraform"
   }
 }
 
 # EC2 Instance
+
+# ==========================================================
+# EC2 INSTANCES
+# APPLICATION + SONARQUBE
+# ==========================================================
 
 resource "aws_instance" "web" {
 
@@ -86,7 +105,7 @@ resource "aws_instance" "web" {
 
   associate_public_ip_address = true
 
-  # Different user-data for each server
+  # Different user data for each server
   user_data = file(
     each.key == "application"
     ? "${path.module}/app-user-data.sh"
@@ -102,6 +121,7 @@ resource "aws_instance" "web" {
 
   root_block_device {
     volume_type = "gp3"
+
     volume_size = each.value.root_volume_size
 
     encrypted = true
@@ -110,8 +130,10 @@ resource "aws_instance" "web" {
   }
 
   tags = {
-    Name = "${local.resource_prefix}-${each.key}-server"
-    Role = each.key
+    Name        = "${local.resource_prefix}-${each.key}-server"
+    Role        = each.key
+    Environment = var.environment
+    ManagedBy   = "Terraform"
   }
 }
 
@@ -165,6 +187,7 @@ resource "aws_s3_bucket" "application" {
   tags = {
     Name        = var.s3_bucket_name
     Environment = var.environment
+    ManagedBy   = "Terraform"
   }
 }
 
@@ -192,6 +215,7 @@ resource "aws_ecr_repository" "python_app" {
   tags = {
     Name        = "python-flask-app"
     Environment = "dev"
+    ManagedBy   = "Terraform"
   }
 }
 
