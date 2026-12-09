@@ -77,7 +77,7 @@ resource "aws_key_pair" "demo_key" {
   tags = {
     Name        = var.key_name
     Environment = var.environment
-    ManagedBy = "Terraform"
+    ManagedBy   = "Terraform"
   }
 }
 
