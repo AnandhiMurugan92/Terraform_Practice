@@ -4,8 +4,8 @@ project_name = "terraform-demo"
 environment  = "dev"
 
 # Existing AWS resources provided by your sandbox/account
-vpc_id    = "vpc-04d07514679f21c50"
-subnet_id = "subnet-08c5aae151aa99161"
+vpc_id    = "vpc-00e1cab22ed2b95f7"
+subnet_id = "subnet-065502d6c8c9e2fa1"
 
 # Allowed AMI in your environment
 ami_id = "ami-02fffd5f990bcc920"
