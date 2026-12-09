@@ -39,6 +39,11 @@ env:
   TF_IN_AUTOMATION: "true"
   TF_INPUT: "false"
 
+# Prevent concurrent Terraform runs against the same state
+concurrency:
+  group: terraform-infra
+  cancel-in-progress: false
+
 jobs:
 
   # ==========================================================
@@ -71,7 +76,6 @@ jobs:
       - name: Terraform Validate
         run: terraform validate
 
-
   # ==========================================================
   # TERRAFORM PLAN
   # ==========================================================
@@ -82,9 +86,11 @@ jobs:
     needs:
       - validate
 
-    if: |
-      github.event_name != 'workflow_dispatch' ||
-      inputs.action != 'destroy'
+    if: >-
+      ${{
+        github.event_name != 'workflow_dispatch' ||
+        inputs.action != 'destroy'
+      }}
 
     defaults:
       run:
@@ -126,10 +132,10 @@ jobs:
           name: terraform-plan
           path: infra/tfplan
           retention-days: 1
-
+          if-no-files-found: error
 
   # ==========================================================
-  # TERRAFORM APPLY
+  # TERRAFORM APPLY - AUTOMATIC ON MAIN
   # ==========================================================
   apply:
     name: Terraform Apply
@@ -138,11 +144,16 @@ jobs:
     needs:
       - plan
 
-    if: |
-      (github.event_name == 'push' &&
-       github.ref == 'refs/heads/main') ||
-      (github.event_name == 'workflow_dispatch' &&
-       inputs.action == 'apply')
+    if: >-
+      ${{
+        needs.plan.result == 'success' &&
+        (
+          (github.event_name == 'push' &&
+           github.ref == 'refs/heads/main') ||
+          (github.event_name == 'workflow_dispatch' &&
+           inputs.action == 'apply')
+        )
+      }}
 
     defaults:
       run:
@@ -178,12 +189,14 @@ jobs:
           name: terraform-plan
           path: infra
 
+      - name: Verify Terraform Plan
+        run: test -f tfplan
+
       - name: Terraform Apply
         run: terraform apply -auto-approve tfplan
 
       - name: Terraform Outputs
         run: terraform output
-
 
   # ==========================================================
   # TERRAFORM DESTROY - MANUAL ONLY
@@ -192,9 +205,11 @@ jobs:
     name: Terraform Destroy
     runs-on: ubuntu-latest
 
-    if: |
-      github.event_name == 'workflow_dispatch' &&
-      inputs.action == 'destroy'
+    if: >-
+      ${{
+        github.event_name == 'workflow_dispatch' &&
+        inputs.action == 'destroy'
+      }}
 
     defaults:
       run:
